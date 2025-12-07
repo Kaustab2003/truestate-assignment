@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Large dataset files
+src/data/*.csv
+
 # Environment variables
 .env
 .env.local

@@ -4,6 +4,10 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
+# Large dataset files (use Git LFS or external storage)
+backend/src/data/*.csv
+*.csv
+
 # Environment variables
 .env
 .env.local
