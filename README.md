@@ -99,8 +99,14 @@ git clone https://github.com/Kaustab2003/truestate-assignment.git
 cd truestate-assignment
 ```
 
-2. **Place the CSV dataset**
-   - Ensure the dataset file is located at: `backend/src/data/truestate_assignment_dataset.csv`
+2. **⚠️ Setup the CSV dataset (REQUIRED)**
+   
+   The dataset file is **not included** in this repository (223 MB exceeds GitHub's limit).
+   
+   **You must obtain and place the dataset file:**
+   - Download `truestate_assignment_dataset.csv` from your assignment source
+   - Place it at: `backend/src/data/truestate_assignment_dataset.csv`
+   - See [DATASET.md](DATASET.md) for detailed setup instructions and alternatives
 
 3. **Install Backend Dependencies**
 ```bash
