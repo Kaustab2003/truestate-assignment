@@ -4,7 +4,9 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "db:import": "node src/scripts/importCsvToDb.js",
+    "db:test": "node -e \"require('./src/config/database').testConnection().then(() => process.exit(0)).catch(() => process.exit(1))\""
   },
   "dependencies": {
     "cors": "^2.8.5",

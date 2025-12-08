@@ -43,6 +43,38 @@ A modern, full-stack web application for managing and analyzing retail sales dat
 - **Loading States**: Skeleton screens and progress indicators
 - **Error Handling**: User-friendly error messages and fallbacks
 
+## 💾 Data Source Options
+
+This project supports **dual data sources**:
+
+### 📁 CSV Mode (Default)
+- ✅ No database setup required
+- ✅ Works out of the box
+- ⚠️ High memory usage (~1GB for 1M records)
+- ⚠️ Slower queries on large datasets
+
+### 🐘 PostgreSQL Mode (Recommended for Production)
+- ✅ Better performance with indexed queries
+- ✅ Lower memory footprint
+- ✅ Scales better for concurrent users
+- ✅ Full SQL query capabilities
+- ⚠️ Requires PostgreSQL installation
+
+**Quick Switch:**
+```env
+# Use CSV (default)
+DATA_SOURCE=csv
+
+# Use PostgreSQL
+DATA_SOURCE=postgres
+DB_HOST=localhost
+DB_NAME=retail_sales
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
+
+📖 **Full PostgreSQL setup guide:** [POSTGRESQL.md](POSTGRESQL.md)
+
 ## 🏗️ Architecture
 
 ### Backend (Node.js + Express)
@@ -99,14 +131,18 @@ git clone https://github.com/Kaustab2003/truestate-assignment.git
 cd truestate-assignment
 ```
 
-2. **⚠️ Setup the CSV dataset (REQUIRED)**
+2. **⚠️ Setup Data Source**
    
-   The dataset file is **not included** in this repository (223 MB exceeds GitHub's limit).
-   
-   **You must obtain and place the dataset file:**
+   **Option A: CSV Mode (Quick Start)**
    - Download `truestate_assignment_dataset.csv` from your assignment source
    - Place it at: `backend/src/data/truestate_assignment_dataset.csv`
-   - See [DATASET.md](DATASET.md) for detailed setup instructions and alternatives
+   - See [DATASET.md](DATASET.md) for details
+   
+   **Option B: PostgreSQL Mode (Recommended)**
+   - Install PostgreSQL
+   - Create database and run schema
+   - Import CSV data to database
+   - See [POSTGRESQL.md](POSTGRESQL.md) for complete setup guide
 
 3. **Install Backend Dependencies**
 ```bash
@@ -313,7 +349,10 @@ http://localhost:4000/api/sales?search=smartwatch&region=North&category=Electron
 ### Backend
 - **Node.js** - JavaScript runtime
 - **Express** - Web framework
+- **PostgreSQL / CSV** - Dual data source support
+- **pg** - PostgreSQL client
 - **csv-parser** - CSV file parsing
+- **dotenv** - Environment configuration
 - **cors** - Cross-origin resource sharing
 
 ### Frontend
