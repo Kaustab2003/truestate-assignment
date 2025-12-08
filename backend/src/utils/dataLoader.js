@@ -1,8 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const csv = require('csv-parser');
+require('dotenv').config();
+const { testConnection, loadSalesFromDb } = require('./dbLoader');
 
 let cachedData = null;
+let dataSource = null; // 'csv' or 'postgres'
 
 /**
  * Normalize one CSV row to our internal Sale shape
@@ -57,8 +60,8 @@ function normalizeRow(row) {
 /**
  * Load CSV once into memory using csv-parser
  */
-async function loadSalesData() {
-  if (cachedData) return cachedData;
+async function loadSalesDataFromCsv() {
+  if (cachedData && dataSource === 'csv') return cachedData;
 
   const filePath = path.join(__dirname, '..', 'data', 'truestate_assignment_dataset.csv');
 
@@ -80,7 +83,8 @@ async function loadSalesData() {
       })
       .on('end', () => {
         cachedData = rows;
-        console.log(`Successfully loaded ${rows.length} sales records`);
+        dataSource = 'csv';
+        console.log(`✓ Successfully loaded ${rows.length} sales records from CSV`);
         resolve(cachedData);
       })
       .on('error', (err) => {
@@ -90,4 +94,70 @@ async function loadSalesData() {
   });
 }
 
-module.exports = { loadSalesData };
+/**
+ * Load sales data from PostgreSQL database
+ */
+async function loadSalesDataFromPostgres() {
+  if (cachedData && dataSource === 'postgres') return cachedData;
+
+  try {
+    cachedData = await loadSalesFromDb();
+    dataSource = 'postgres';
+    return cachedData;
+  } catch (err) {
+    console.error('Failed to load from PostgreSQL:', err.message);
+    throw err;
+  }
+}
+
+/**
+ * Main data loader - tries PostgreSQL first (if configured), falls back to CSV
+ */
+async function loadSalesData() {
+  const preferredSource = (process.env.DATA_SOURCE || 'csv').toLowerCase();
+  
+  console.log(`\n📊 Data Source: ${preferredSource.toUpperCase()}`);
+
+  // Try PostgreSQL if configured
+  if (preferredSource === 'postgres') {
+    console.log('🔍 Attempting PostgreSQL connection...');
+    const dbConnected = await testConnection();
+    
+    if (dbConnected) {
+      try {
+        return await loadSalesDataFromPostgres();
+      } catch (err) {
+        console.warn('⚠️  PostgreSQL load failed, falling back to CSV');
+      }
+    } else {
+      console.warn('⚠️  PostgreSQL connection failed, falling back to CSV');
+    }
+  }
+
+  // Fall back to CSV or use CSV directly
+  console.log('📁 Loading from CSV file...');
+  return await loadSalesDataFromCsv();
+}
+
+/**
+ * Get current data source
+ */
+function getDataSource() {
+  return dataSource;
+}
+
+/**
+ * Clear cache (useful for testing)
+ */
+function clearCache() {
+  cachedData = null;
+  dataSource = null;
+}
+
+module.exports = { 
+  loadSalesData,
+  loadSalesDataFromCsv,
+  loadSalesDataFromPostgres,
+  getDataSource,
+  clearCache,
+};
